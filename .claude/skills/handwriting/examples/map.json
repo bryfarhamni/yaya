@@ -1,0 +1,15 @@
+{
+  "canvas": [900, 634],
+  "nodes": [
+    {"id": "c", "text": "Sistem Respirasi", "x": 450, "y": 300, "size": 14, "box": "sides", "fixed": true},
+    {"id": "a", "text": "Organ", "x": 300, "y": 200, "size": "label", "parent": "c"},
+    {"id": "a1", "text": "Paru-paru", "x": 180, "y": 150, "box": true, "parent": "a"},
+    {"id": "a2", "text": "Trakea", "x": 200, "y": 230, "box": true, "parent": "a"},
+    {"id": "b", "text": "Fungsi", "x": 610, "y": 200, "size": "label", "parent": "c"},
+    {"id": "b1", "text": "Pertukaran O2 dan CO2", "x": 740, "y": 160, "box": true, "wrap": 14, "parent": "b"},
+    {"id": "d", "text": "Penyakit", "x": 450, "y": 420, "size": "label", "parent": "c"},
+    {"id": "d1", "text": "PPOK", "x": 360, "y": 500, "box": true, "parent": "d"},
+    {"id": "d2", "text": "Asma", "x": 450, "y": 520, "box": true, "parent": "d"},
+    {"id": "d3", "text": "Kanker paru", "x": 560, "y": 500, "box": true, "parent": "d"}
+  ]
+}

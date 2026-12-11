@@ -1,0 +1,23 @@
+{
+  "number": 8,
+  "nama": "Raka Aditya Pratama",
+  "panggilan": "Raka",
+  "tempat": "Bandung",
+  "tanggal": "3 Maret",
+  "tahun": "2007",
+  "asal_sekolah": "SMA Negeri 3 Bandung",
+  "lokasi": "Bandung",
+  "kelebihan": ["Disiplin", "Cepat belajar", "Teliti"],
+  "kekurangan": ["Overthinking", "Pemalu"],
+  "disukai": ["Olahraga", "Membaca buku"],
+  "tidak_disukai": ["Kopi", "Macet"],
+  "alasan": "Sejak kecil ingin jadi dokter",
+  "motivasi": "Ingin membantu keluarga dan masyarakat",
+  "jalur_masuk": "SNBT",
+  "perasaan": ["Senang", "Kaget"],
+  "ekspektasi": "Bisa berkembang bersama teman",
+  "pengalaman": "Kaget dengan tugas banyak",
+  "solusi": "Membagi waktu",
+  "harapan_diri": ["IPK tinggi", "Lulus tepat waktu"],
+  "harapan_angkatan": ["Solid", "Saling support"]
+}
