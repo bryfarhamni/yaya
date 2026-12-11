@@ -30,9 +30,18 @@ def render_map(spec, seed=None, messiness=1.0):
     """spec = {"canvas":[w,h], "nodes":[{id,text,x,y,size,box,parent,wrap,fixed}]}"""
     h = hand.Hand(seed, messiness)
     cw, ch = spec.get('canvas', [W, H])
-    nodes = spec['nodes']
+    nodes = list(spec['nodes'])
+    for k, im in enumerate(spec.get('images', [])):   # photos: fixed obstacles, connectable by id
+        from PIL import Image
+        with Image.open(im['src']) as I:
+            _, _, w, hh = hand.fit_image(I, (im['x'], im['y'], im['w'], im['h']))
+        nodes.append({'id': im.get('id', f'_img{k}'), 'text': '', 'x': im['x'], 'y': im['y'],
+                      'fixed': True, 'parent': im.get('parent'), '_img': (-w / 2 - 2, -hh / 2 - 2, w / 2 + 2, hh / 2 + 2)})
     byid = {n['id']: n for n in nodes}
     for n in nodes:
+        if n.get('_img'):
+            n['_s'], n['_r'], n['_x'], n['_y'] = [], n['_img'], n['x'], n['y']
+            continue
         xh = SIZES.get(n.get('size', 'value'), n.get('size')) if not isinstance(n.get('size'), (int, float)) else n['size']
         xh = xh or SIZES['value']
         strokes, bb = h.block(n['text'], xh, wrap=n.get('wrap'), align=n.get('align', 'left'))
@@ -55,8 +64,47 @@ def render_map(spec, seed=None, messiness=1.0):
         if n.get('box'):
             r = n['_r']
             out += hand.translate(h.box(r, n['box'] if isinstance(n['box'], str) else None), dx, dy)
+    for ln in spec.get('lines', []):          # free strokes, e.g. blank answer lines
+        out.append(h.connector((ln[0], ln[1]), (ln[2], ln[3])))
+    # spine parents: one vertical stroke down the parent's left/right side, a tick to each child
+    for pn in nodes:
+        side = pn.get('spine')
+        if not side:
+            continue
+        kids = [n for n in nodes if n.get('parent') == pn['id']]
+        if not kids:
+            continue
+        pr = abs_rect(pn)
+        krs = [abs_rect(k) for k in kids]
+        if side == 'left':   # rule runs outside everything, with a stub from the parent
+            sx = min([pr[0]] + [r[0] for r in krs]) - 8
+            ex = pr[0] - 2
+        else:
+            sx = max([pr[2]] + [r[2] for r in krs]) + 8
+            ex = pr[2] + 2
+        ys = [center(r)[1] for r in krs]
+        py = center(pr)[1]
+        if abs(ex - sx) > 4:
+            out.append(h.connector((ex, py), (sx, py)))
+        out.append(h.connector((sx, py), (sx + h.g(1), max(ys))))
+        for k in kids:
+            kr = abs_rect(k)
+            ky = center(kr)[1]
+            kx = kr[0] - 2 if center(kr)[0] > sx else kr[2] + 2
+            out.append(h.connector((sx, ky), (kx, ky)))
     for n in nodes:
         p = n.get('parent')
+        if p and p in byid and byid[p].get('spine'):
+            continue
+        if p and p in byid and n.get('link') == 'elbow':
+            a, b = abs_rect(byid[p]), abs_rect(n)
+            right = center(b)[0] > center(a)[0]
+            ax, ay = (a[2] + 2 if right else a[0] - 2), center(a)[1]
+            bx, by = (b[0] - 2 if right else b[2] + 2), center(b)[1]
+            mx = n.get('elbow_x', (ax + bx) / 2)
+            out += [h.connector((ax, ay), (mx, ay)), h.connector((mx, ay), (mx, by)),
+                    h.connector((mx, by), (bx, by))]
+            continue
         if p and p in byid:
             a, b = abs_rect(byid[p]), abs_rect(n)
             pa = clip(a, center(b), gap=1.5)
@@ -259,7 +307,15 @@ def main():
     else:
         data = json.load(open(a.input))
         spec = profile_spec(data) if a.mode == 'profile' else data
+        images = spec.get('images', [])
+        base = os.path.dirname(os.path.abspath(a.input))
+        for im in images:
+            if not os.path.isabs(im['src']):
+                im['src'] = os.path.join(base, im['src'])
         strokes, (w, hgt) = render_map(spec, a.seed, a.messiness)
+        hand.save(strokes, a.out, w, hgt, a.pen, images)
+        print(f'wrote {a.out}')
+        return
     hand.save(strokes, a.out, w, hgt, a.pen)
     print(f'wrote {a.out}')
 

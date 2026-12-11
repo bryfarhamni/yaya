@@ -129,6 +129,8 @@ G = {
                 [(0.7, 0.46), (0.56, 0.1), (0.88, 0.04), (0.7, 0.46)]]),
     '#': (0.86, [[(0.3, 1.4), (0.2, 0.0)], [(0.66, 1.4), (0.56, 0.0)], [(0.0, 0.95), (0.86, 0.98)], [(0.0, 0.45), (0.86, 0.48)]]),
     '*': (0.6, [[(0.3, 1.5), (0.3, 0.8)], [(0.0, 1.3), (0.6, 1.0)], [(0.6, 1.3), (0.0, 1.0)]]),
+    '~': (0.8, [[(0.0, 0.5), (0.2, 0.68), (0.4, 0.55), (0.6, 0.45), (0.8, 0.62)]]),
+    '•': (0.36, [[(0.1, 0.5), (0.2, 0.62), (0.26, 0.48), (0.12, 0.44), (0.16, 0.56)]]),
     '@': (1.0, [[(0.66, 0.4), (0.6, 0.9), (0.3, 0.8), (0.34, 0.3), (0.66, 0.4), (0.9, 0.6), (0.6, 1.3), (0.1, 1.0), (0.2, 0.0), (0.8, 0.0)]]),
 }
 # accented / fallback mappings
@@ -249,10 +251,11 @@ class Hand:
             else:
                 lines.append(para)
         strokes = []
-        lh = xh * (2.7 + self.g(0.1))
+        lh = xh * (2.85 + self.g(0.08))
         rendered = []
+        up = 0.014 + self.g(0.006) if len(lines) > 1 else None   # lines of one block share a gentle slope
         for i, ln in enumerate(lines):
-            s, w = self.line(ln, xh)
+            s, w = self.line(ln, xh, uphill=None if up is None else up + self.g(0.003))
             rendered.append((s, w))
         maxw = max((w for _, w in rendered), default=0)
         for i, (s, w) in enumerate(rendered):
@@ -326,7 +329,7 @@ class Hand:
         (ax, ay), (bx, by) = a, b
         L = math.hypot(bx - ax, by - ay) or 1
         nx, ny = -(by - ay) / L, (bx - ax) / L
-        bend = self.g(0.07) * L
+        bend = self.g(0.045) * L
         t = 0.5 + self.g(0.1)
         mid = (ax + (bx - ax) * t + nx * bend, ay + (by - ay) * t + ny * bend)
         pts = [(ax + self.g(1), ay + self.g(1)), mid, (bx + self.g(1), by + self.g(1))]
@@ -365,14 +368,49 @@ def to_image(strokes, width, height, pen=1.6, scale=3, color=(17, 17, 17)):
     return img.resize((int(width * scale), int(height * scale)), Image.LANCZOS)
 
 
-def save(strokes, path, width, height, pen=1.6):
-    """Save as .svg, .png or .pdf (A5 landscape page for pdf)."""
+def fit_image(img, box):
+    """Scale img to fit inside box=(cx, cy, w, h) keeping aspect; returns (img, x0, y0, w, h)."""
+    cx, cy, bw, bh = box
+    r = min(bw / img.width, bh / img.height)
+    w, h = img.width * r, img.height * r
+    return x0_y0(cx, cy, w, h)
+
+
+def x0_y0(cx, cy, w, h):
+    return cx - w / 2, cy - h / 2, w, h
+
+
+def save(strokes, path, width, height, pen=1.6, images=()):
+    """Save as .svg, .png or .pdf (A5 landscape page for pdf).
+    images: [{"src": path, "x": cx, "y": cy, "w": max_w, "h": max_h}] pasted under the ink."""
     if path.endswith('.svg'):
+        svg = to_svg(strokes, width, height, pen)
+        if images:
+            import base64
+            from PIL import Image
+            tags = []
+            for im in images:
+                with Image.open(im['src']) as I:
+                    x, y, w, h = fit_image(I, (im['x'], im['y'], im['w'], im['h']))
+                ext = 'png' if im['src'].lower().endswith('png') else 'jpeg'
+                b64 = base64.b64encode(open(im['src'], 'rb').read()).decode()
+                tags.append(f'<image x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" '
+                            f'href="data:image/{ext};base64,{b64}"/>')
+            svg = svg.replace('<g fill="none"', '\n'.join(tags) + '<g fill="none"', 1)
         with open(path, 'w') as f:
-            f.write(to_svg(strokes, width, height, pen))
-    elif path.endswith('.pdf'):
-        img = to_image(strokes, width, height, pen, scale=3.5)
+            f.write(svg)
+        return
+    scale = 3.5 * 900 / width if path.endswith('.pdf') else 3 * 900 / width
+    img = to_image(strokes, width, height, pen, scale=scale)
+    if images:
+        from PIL import Image
+        for im in images:
+            with Image.open(im['src']) as I:
+                x, y, w, h = fit_image(I, (im['x'], im['y'], im['w'], im['h']))
+                ph = I.convert('RGB').resize((int(w * scale), int(h * scale)), Image.LANCZOS)
+            img.paste(ph, (int(x * scale), int(y * scale)))
+    if path.endswith('.pdf'):
         dpi = img.size[0] / (595.28 / 72) if width >= height else img.size[0] / (419.53 / 72)
         img.save(path, 'PDF', resolution=dpi)
     else:
-        to_image(strokes, width, height, pen).save(path)
+        img.save(path)

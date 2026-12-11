@@ -55,7 +55,13 @@ Node spec: `{"canvas":[900,634], "nodes":[…]}`. Each node takes:
 `id`, `text`, `x`, `y` (canvas units, 900×634), `size`
 (`big`|`name`|`label`|`value`|`small` or a number = x-height),
 `box` (`true`, or a style: `sides`|`two`|`loop`|`blob`), `parent` (the node
-it connects to), `wrap` (max characters per line), `fixed` (never moved).
+it connects to), `wrap` (max characters per line), `fixed` (never moved),
+`align` (`left`|`center`), `spine` (`left`|`right`: children hang off one
+vertical rule, as in tree-style pages), `link: "elbow"` (right-angled
+connector to the parent, optional `elbow_x`).
+Top-level extras: `"images": [{"id","src","x","y","w","h","parent"}]` pastes
+a photo (fitted inside w×h, kept clear of text, and connectable by id), and
+`"lines": [[x0,y0,x1,y1], …]` draws free pen strokes.
 Follow the house convention: **category words are unboxed labels; answers
 and values are boxed**. Overlapping nodes are pushed apart automatically.
 
