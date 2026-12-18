@@ -1,0 +1,29 @@
+# FLUIDA STATIS
+Fluida (zat alir): zat yg dapat mengalir.
+cth: zat cair, gas
+## I Massa Jenis
+massa persatuan volume
+(( p = {m|V} ))
+{b:m = massa (kg)}
+{b:V = volume (m^3)}
+{b:p = massa jenis (kg/m^3)}
+[[ P_{campuran} = {m_1+m_2+...|V_1+V_2+...} ]]
+## II Tekanan
+gaya persatuan luas
+(( P = {F|A} ))
+* Satuan tekanan yg lain
+  - Pascal (Pa): 1 Pa = 1 N/m^2
+  - Atmosfer: 1 atm = 1,01 x 10^5 Pa
+|||
+* {b:Tekanan Hidrostatis}
+tek. yg disebabkan oleh berat zat cair itu sendiri
+{b:tek. hidrostatis di titik A}
+[[ P_h : {F|A} = {w|A} = pgh ]]
+{r:Tek. total di titik A:}
+[[! P_{tot} = P_0 + pgh ]]
+> P_0 : tek. atmosfer
+> P_h : tek. hidrostatis
+---
+## III Prinsip Pascal
+tekanan yg diberikan pd zat cair dlm ruang tertutup diteruskan ke segala arah
+(( {F_1|A_1} = {F_2|A_2} ))

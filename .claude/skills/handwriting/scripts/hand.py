@@ -56,8 +56,8 @@ G = {
                  [(0.0, 0.94), (0.56, 1.0)]]),
     'u': (0.76, [[(0.05, 1.0), (0.05, 0.3), (0.3, 0.0), (0.62, 0.3)],
                  [(0.66, 1.0), (0.66, 0.0)]]),
-    'v': (0.66, [[(0.0, 1.0), (0.32, 0.0), (0.66, 1.0)]]),
-    'w': (0.94, [[(0.0, 1.0), (0.2, 0.0), (0.46, 0.76), (0.7, 0.0), (0.94, 1.0)]]),
+    'v': (0.68, [[(0.0, 1.0), (0.08, 0.25), (0.34, 0.0), (0.6, 0.25), (0.68, 1.0)]]),
+    'w': (0.96, [[(0.0, 1.0), (0.06, 0.2), (0.22, 0.0), (0.4, 0.3), (0.48, 0.8), (0.56, 0.3), (0.74, 0.0), (0.9, 0.2), (0.96, 1.0)]]),
     'x': (0.62, [[(0.0, 1.0), (0.62, 0.0)], [(0.62, 1.0), (0.0, 0.0)]]),
     'y': (0.72, [[(0.0, 1.0), (0.1, 0.34), (0.36, 0.1), (0.6, 0.36)],
                  [(0.62, 1.0), (0.6, -0.4), (0.34, -0.66), (0.04, -0.44)]]),
@@ -129,12 +129,14 @@ G = {
                 [(0.7, 0.46), (0.56, 0.1), (0.88, 0.04), (0.7, 0.46)]]),
     '#': (0.86, [[(0.3, 1.4), (0.2, 0.0)], [(0.66, 1.4), (0.56, 0.0)], [(0.0, 0.95), (0.86, 0.98)], [(0.0, 0.45), (0.86, 0.48)]]),
     '*': (0.6, [[(0.3, 1.5), (0.3, 0.8)], [(0.0, 1.3), (0.6, 1.0)], [(0.6, 1.3), (0.0, 1.0)]]),
+    '<': (0.6, [[(0.56, 1.0), (0.04, 0.5), (0.56, 0.0)]]),
+    '>': (0.6, [[(0.04, 1.0), (0.56, 0.5), (0.04, 0.0)]]),
     '~': (0.8, [[(0.0, 0.5), (0.2, 0.68), (0.4, 0.55), (0.6, 0.45), (0.8, 0.62)]]),
     '•': (0.36, [[(0.1, 0.5), (0.2, 0.62), (0.26, 0.48), (0.12, 0.44), (0.16, 0.56)]]),
     '@': (1.0, [[(0.66, 0.4), (0.6, 0.9), (0.3, 0.8), (0.34, 0.3), (0.66, 0.4), (0.9, 0.6), (0.6, 1.3), (0.1, 1.0), (0.2, 0.0), (0.8, 0.0)]]),
 }
 # accented / fallback mappings
-ALIASES = {'’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', 'é': 'e', 'è': 'e', 'á': 'a', 'à': 'a',
+ALIASES = {'×': 'x', '·': '.', '−': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '–': '-', '—': '-', 'é': 'e', 'è': 'e', 'á': 'a', 'à': 'a',
            'ó': 'o', 'ú': 'u', 'í': 'i', 'ñ': 'n', 'ç': 'c'}
 
 SPACE = 0.85
@@ -172,7 +174,11 @@ def bbox_of(strokes):
 
 
 def translate(strokes, dx, dy):
-    return [[(x + dx, y + dy) for x, y in s] for s in strokes]
+    out = []
+    for s in strokes:
+        t = [(x + dx, y + dy) for x, y in s]
+        out.append(Ink(t, s.color, s.weight) if isinstance(s, Ink) else t)
+    return out
 
 
 class Hand:
@@ -338,33 +344,80 @@ class Hand:
 
 # ---------------------------------------------------------------- output
 
-def to_svg(strokes, width, height, pen=1.6, color='#111'):
+# Goodnotes inks seen in the notes, and the cream grid paper
+INKS = {'black': (17, 17, 17), 'blue': (0, 122, 255), 'red': (210, 0, 0)}
+PAPER = {'white': {'bg': (255, 255, 255)},
+         'grid': {'bg': (248, 247, 234), 'line': (209, 211, 212), 'step': 24.4}}
+
+
+class Ink(list):
+    """A stroke (list of points) that remembers its ink colour and pen width factor."""
+    def __init__(self, pts, color='black', weight=1.0):
+        super().__init__(pts)
+        self.color, self.weight = color, weight
+
+
+def ink(strokes, color='black', weight=1.0):
+    return [Ink(s, color, weight) for s in strokes]
+
+
+def _rgb(c):
+    return INKS.get(c, c) if isinstance(c, str) else c
+
+
+def to_svg(strokes, width, height, pen=1.6, color='#111', paper='white'):
+    pp = PAPER.get(paper, PAPER['white'])
+    bg = 'rgb(%d,%d,%d)' % pp['bg']
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-             f'viewBox="0 0 {width} {height}"><rect width="100%" height="100%" fill="white"/>'
-             f'<g fill="none" stroke="{color}" stroke-width="{pen}" stroke-linecap="round" stroke-linejoin="round">']
+             f'viewBox="0 0 {width} {height}"><rect width="100%" height="100%" fill="{bg}"/>']
+    if 'line' in pp:
+        lc = 'rgb(%d,%d,%d)' % pp['line']
+        st = pp['step']
+        g = [f'<path d="M{x:.1f},0 V{height}"/>' for x in _steps(st, width)]
+        g += [f'<path d="M0,{y:.1f} H{width}"/>' for y in _steps(st, height)]
+        parts.append(f'<g stroke="{lc}" stroke-width="0.6">' + ''.join(g) + '</g>')
+    parts.append(f'<g fill="none" stroke-width="{pen}" stroke-linecap="round" stroke-linejoin="round">')
     for s in strokes:
         if len(s) < 2:
             continue
+        c = 'rgb(%d,%d,%d)' % _rgb(getattr(s, 'color', color if color != '#111' else 'black'))
+        w = pen * getattr(s, 'weight', 1.0)
         d = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in s)
-        parts.append(f'<path d="{d}"/>')
+        parts.append(f'<path stroke="{c}" stroke-width="{w:.2f}" d="{d}"/>')
     parts.append('</g></svg>')
     return '\n'.join(parts)
 
 
-def to_image(strokes, width, height, pen=1.6, scale=3, color=(17, 17, 17)):
+def _steps(step, upto):
+    v, out = step, []
+    while v < upto:
+        out.append(v)
+        v += step
+    return out
+
+
+def to_image(strokes, width, height, pen=1.6, scale=3, color=(17, 17, 17), paper='white'):
     from PIL import Image, ImageDraw
     ss = scale * 2
-    img = Image.new('RGB', (int(width * ss), int(height * ss)), 'white')
+    pp = PAPER.get(paper, PAPER['white'])
+    img = Image.new('RGB', (int(width * ss), int(height * ss)), pp['bg'])
     d = ImageDraw.Draw(img)
-    pw = max(1, int(round(pen * ss)))
+    if 'line' in pp:
+        lw = max(1, int(0.6 * ss))
+        for x in _steps(pp['step'], width):
+            d.line([(x * ss, 0), (x * ss, height * ss)], fill=pp['line'], width=lw)
+        for y in _steps(pp['step'], height):
+            d.line([(0, y * ss), (width * ss, y * ss)], fill=pp['line'], width=lw)
     for s in strokes:
         if len(s) < 2:
             continue
+        c = _rgb(getattr(s, 'color', color))
+        pw = max(1, int(round(pen * getattr(s, 'weight', 1.0) * ss)))
         pts = [(x * ss, y * ss) for x, y in s]
-        d.line(pts, fill=color, width=pw, joint='curve')
+        d.line(pts, fill=c, width=pw, joint='curve')
         r = pw / 2
         for (x, y) in (pts[0], pts[-1]):
-            d.ellipse((x - r, y - r, x + r, y + r), fill=color)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=c)
     return img.resize((int(width * scale), int(height * scale)), Image.LANCZOS)
 
 
@@ -380,11 +433,11 @@ def x0_y0(cx, cy, w, h):
     return cx - w / 2, cy - h / 2, w, h
 
 
-def save(strokes, path, width, height, pen=1.6, images=()):
+def save(strokes, path, width, height, pen=1.6, images=(), paper='white'):
     """Save as .svg, .png or .pdf (A5 landscape page for pdf).
     images: [{"src": path, "x": cx, "y": cy, "w": max_w, "h": max_h}] pasted under the ink."""
     if path.endswith('.svg'):
-        svg = to_svg(strokes, width, height, pen)
+        svg = to_svg(strokes, width, height, pen, paper=paper)
         if images:
             import base64
             from PIL import Image
@@ -401,7 +454,7 @@ def save(strokes, path, width, height, pen=1.6, images=()):
             f.write(svg)
         return
     scale = 3.5 * 900 / width if path.endswith('.pdf') else 3 * 900 / width
-    img = to_image(strokes, width, height, pen, scale=scale)
+    img = to_image(strokes, width, height, pen, scale=scale, paper=paper)
     if images:
         from PIL import Image
         for im in images:

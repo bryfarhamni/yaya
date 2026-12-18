@@ -1,6 +1,6 @@
 ---
 name: handwriting
-description: Write in Barry's handwriting. Renders pages that look hand-drawn with a stylus in Goodnotes, learned from his WWC interview mind maps. Use when the user asks for something "in my handwriting", "handwritten", a new WWC profile or interview mind map, a hand-drawn mind map or concept map, or handwritten notes. Outputs PNG, SVG or PDF (A5 landscape).
+description: Write in Barry's handwriting. Renders pages that look hand-drawn with a stylus in Goodnotes, learned from his WWC interview mind maps and his "IPA 2" study notebook. Use when the user asks for something "in my handwriting", "handwritten", study notes / catatan / rangkuman, a new WWC profile or interview mind map, a hand-drawn mind map or concept map. Outputs PNG, SVG or PDF.
 ---
 
 # Handwriting (Barry's Goodnotes style)
@@ -65,7 +65,37 @@ a photo (fitted inside w×h, kept clear of text, and connectable by id), and
 Follow the house convention: **category words are unboxed labels; answers
 and values are boxed**. Overlapping nodes are pushed apart automatically.
 
-### 3. `note`: handwritten text
+### 3. `notes`: study-notes pages (grid paper, three inks)
+
+```bash
+python3 handwrite.py notes ../examples/notes.txt -o fluida.png   # one sheet per file: fluida-1.png ...
+python3 handwrite.py notes catatan.txt -o catatan.pdf            # multi-page PDF
+```
+
+Portrait cream grid paper, the way he takes notes in Goodnotes: black body text,
+**blue** definitions/units/sub-headings, **red** formulas, numbering and
+underlines. Markup, one block per line:
+
+| markup | result |
+|---|---|
+| `# TITLE` / `#! TITLE` | huge black title / with red underline |
+| `## I Massa Jenis` / `##! A. Teori` | red section heading / underlined |
+| `### 1. Teori Arrhenius` | blue sub-heading, red underline |
+| `* text` · `- text` · `> text` | red-asterisk bullet · dash · hooked arrow (↳) |
+| `(( P = {F\|A} ))` | key formula in red inside a scribbled red cloud |
+| `[[ P_h = pgh ]]` / `[[! ...]]` | formula in a blue box / red box |
+| `---` | red rule across the column |
+| `\|\|\|` | switch to the right-hand column (page splits under the title) |
+| `===` | new page |
+| `{b:..}` `{r:..}` `{k:..}` | inline blue / red / black |
+| `{num\|den}`, `H_2O`, `m^3`, `P_{tot}`, `->` | fraction, sub/superscript, arrow |
+
+Write the content the way he does: short lines, his abbreviations (`yg`, `tek.`,
+`cth:`, `ex:`, `utk`, `dgn`, `thdp`, `dr`), `:` often in place of `=`, variable
+definitions in blue under each formula. Long content flows to the next column
+and sheet automatically.
+
+### 4. `note`: plain handwritten text
 
 ```bash
 python3 handwrite.py note "Teks catatan…" -o note.png      # or pass a .txt file
@@ -91,6 +121,7 @@ python3 handwrite.py note notes.txt -o note.pdf --ruled
 - **Never draw a signature.** Every sample page carries the interviewee's
   own signature, and those are not part of this style. The bottom-right
   corner is left empty for the real person to sign.
-- Do not add the "Made with Goodnotes" watermark.
+- Do not add the "Made with Goodnotes" watermark, and never imitate a
+  grader's red correction marks (the big ✗ / "+1" scrawls in the notebook).
 - Use this hand for the user's own notes and work. Do not present output as
   someone else's handwriting or as a signed original document.

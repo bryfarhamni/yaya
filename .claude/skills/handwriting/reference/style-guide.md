@@ -68,3 +68,70 @@ which is **not** part of the style and is never reproduced.
 `wide = 1.15` (broad letters), `gap = 0.24` (letter spacing),
 `SPACE = 0.85` (word spacing), point jitter σ = 0.06, size jitter σ = 0.09,
 uphill ≈ 2°, line height 2.7 × x-height in boxes, pen 1.6 / 900.
+
+
+---
+
+# Study notes (source: "IPA 2" notebook, 105 Goodnotes pages)
+
+Physics, chemistry and biology notes on portrait Goodnotes grid paper. These
+pages show his everyday note-taking, not the quick interview scrawl.
+
+## Page
+
+- Cream paper `#F8F7EA` with a grey grid (`#D1D3D4`); squares are 16 pt
+  (about 24 px on a 700 px-wide page). He ignores the grid when writing:
+  baselines float.
+- Portrait 455 × 588 pt. Some topics are split into **two columns** by a hand-drawn
+  black vertical rule; topics are separated by **red horizontal rules**. A few
+  dense biology pages are written sideways (landscape on a portrait page).
+- A short section uses Goodnotes' dark template with yellow/blue ink; the
+  default here is the light grid.
+
+## Ink system
+
+| ink | used for |
+|---|---|
+| black `#111` | body text, page titles, diagrams |
+| blue `#007AFF` | definitions, variable meanings and units, sub-headings, boxes |
+| red `#D20000` | key formulas, Roman/letter section numbers, `*` bullets, underlines, clouds |
+
+## Hierarchy
+
+1. **Title**: huge (cap height about 60 px at 700 px wide), black caps (`FLUIDA STATIS`, `REDOKS`)
+   or blue caps with a red underline (`ASAM BASA`).
+2. **Section**: red Roman numeral or letter (`I Massa Jenis`, `II Tekanan`,
+   `A. Teori Asam Basa`), often underlined in red.
+3. **Sub-heading**: blue, numbered (`1. Teori Arrhenius`), underlined in red.
+4. **Body**: black, small and fast; `*` red asterisks and `-` dashes for lists,
+   `↳` hooked arrow for "which means".
+
+## Formulas
+
+- The key formula is red and wrapped in a **scribbled red cloud**, or sits in a
+  **blue (sometimes red) box**.
+- Fractions are stacked with a long bar. Subscripts and superscripts are small
+  (`P₀`, `m³`, `H₂O`, `10⁵`).
+- Under or beside the formula, blue lines spell out each symbol:
+  `p = massa jenis (kg/m³)`, sometimes connected by a line from the symbol.
+- `:` is often written where `=` belongs (`Ph : F/A`, `P : pgh`).
+- Ditto marks `—— 〃 ——` repeat the line above.
+
+## Shorthand
+
+`yg` (yang), `tek.` (tekanan), `cth:` / `ex:` (contoh), `utk`, `dgn`/`dg`,
+`thdp`, `dr`, `pd`, `dlm`, `bljr`; `->` for "becomes / leads to".
+
+## Letterforms confirmed by the notes
+
+Everything in the mind-map section holds. In addition:
+- `k` is consistently `l` + detached `<` ("Tekanan" reads "Telcanan").
+- `v` and `w` have rounded bottoms (`volume` reads like `uolume`).
+- Roman numerals are plain strokes (`I`, `II`, `III`), drawn larger than the text.
+- Neater and more upright than the interview maps; the uphill drift is
+  slight (about 1°).
+
+## Not part of his style
+
+The big red ✗ / "+1" / tick scrawls over some exercise pages are a grader's
+marks. Pasted screenshots of textbook pages and slides are not his writing.

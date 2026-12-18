@@ -4,12 +4,14 @@ handwrite.py - produce pages in Barry's handwriting.
 
   profile  : a "WWC" interview mind map (the format of the sample pages)
   map      : any mind map from a node spec (labels, boxed values, connectors)
-  note     : plain handwritten text / notes on a blank page
+  note     : plain handwritten text on a blank page
+  notes    : study-notes pages (grid paper, blue/red inks, formulas) from markup
 
 Examples
   python3 handwrite.py profile examples/profile.json -o out.png
   python3 handwrite.py map examples/map.json -o out.svg
   python3 handwrite.py note "Hari ini belajar anatomi" -o note.pdf
+  python3 handwrite.py notes examples/notes.txt -o fluida.png
 Output format follows the extension: .png, .svg or .pdf (A5 landscape).
 """
 import argparse
@@ -292,7 +294,7 @@ def render_note(text, seed=None, messiness=1.0, xh=8.0, ruled=False):
 # ---------------------------------------------------------------- CLI
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('mode', choices=['profile', 'map', 'note'])
+    ap.add_argument('mode', choices=['profile', 'map', 'note', 'notes'])
     ap.add_argument('input', help='JSON file (profile/map) or text / text file (note)')
     ap.add_argument('-o', '--out', required=True, help='output .png / .svg / .pdf')
     ap.add_argument('--seed', type=int, default=None, help='same seed = same page')
@@ -301,6 +303,12 @@ def main():
     ap.add_argument('--ruled', action='store_true', help='note mode: draw faint ruled lines')
     a = ap.parse_args()
 
+    if a.mode == 'notes':
+        import notes
+        src = open(a.input).read() if os.path.isfile(a.input) else a.input
+        for f in notes.save_pages(notes.render_notes(src, a.seed, a.messiness), a.out, a.pen if a.pen != 1.6 else 1.7):
+            print(f'wrote {f}')
+        return
     if a.mode == 'note':
         text = open(a.input).read() if os.path.isfile(a.input) else a.input
         strokes, (w, hgt) = render_note(text, a.seed, a.messiness, ruled=a.ruled)
